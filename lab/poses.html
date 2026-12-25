@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0;background:#667"><script type="module">
+import * as THREE from 'three'; import { loadClips } from '../src/engine/clips.js'; import { Fighter } from '../src/engine/fighter.js'; import { FIGHTERS, byId } from '../src/data/fighters.js';
+const q=new URLSearchParams(location.search); const items=q.get('items').split(',');// id:form:pose|@clip@t
+await loadClips('/'); const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,stencil:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#9fb4c8');const d=new THREE.DirectionalLight(0xffffff,2.6);d.position.set(-.55,1.25,.75);s.add(d,new THREE.AmbientLight(0xc8d4ff,.9));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:'#b9b4c4'}));g.rotation.x=-Math.PI/2;s.add(g);
+const cols=+q.get('cols')||items.length,rows=Math.ceil(items.length/cols),sp=1.55;const yaw=(+q.get('yaw')||0)*Math.PI/180;
+const cams=[];const W=innerWidth/cols,H=innerHeight/rows;r.autoClear=false;
+const fs=await Promise.all(items.map(async(it,i)=>{const [id,form,p]=it.split(':');const f=await Fighter.create(byId[id],'/');f.root.position.set(i*8,0,0);f.root.rotation.y=yaw;s.add(f.root);f.setForm(+form||0,true);if(p){if(p[0]=='@'){const [,c,t]=p.split('@');f.play(c,{fade:.001,from:+t||0,speed:0});}else{f.pose(p,200);}}return f;}));
+for(let k=0;k<50;k++)fs.forEach(f=>f.update(1/30));
+const c=new THREE.PerspectiveCamera(+q.get('fov')||24,W/H,.1,50);const zoom=+q.get('d')||5.4,cy=+q.get('cy')||.95;r.clear();r.setScissorTest(true);
+s.updateMatrixWorld(true);fs.forEach((f,i)=>{const x=(i%cols)*W,y=innerHeight-(Math.floor(i/cols)+1)*H;r.setViewport(x,y,W,H);r.setScissor(x,y,W,H);c.position.set(i*8,cy+.15,zoom);c.lookAt(i*8,cy,0);r.clear();r.render(s,c);});
+window.READY=true;
+</script>

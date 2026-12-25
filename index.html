@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fulgor: arena de combate anime</title>
+<meta name="description" content="Doce peleadores originales en 3D con transformaciones, fusiones y técnicas de energía, más una guía de texto no oficial de los personajes de Dragon Ball.">
+<meta name="theme-color" content="#1b1638">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+</head>
+<body>
+<canvas id="lienzo" aria-label="Arena de combate en 3D"></canvas>
+<div id="app">
+  <header class="barra">
+    <a class="marca" href="#arena">Fulgor</a>
+    <nav aria-label="Secciones"><a href="#arena" data-nav="arena">Arena</a><a href="#guia" data-nav="guia">Guía de Dragon Ball</a></nav>
+    <div class="util"><button id="auto" type="button" aria-pressed="false">Combate automático</button><button id="sonido" type="button" aria-pressed="true">Sonido</button></div>
+  </header>
+  <main id="arena">
+    <section class="vidas" aria-label="Energía de los peleadores"><div class="vida" data-i="0"><b></b><span class="tubo"><i></i></span></div><div class="vida der" data-i="1"><b></b><span class="tubo"><i></i></span></div></section>
+    <section class="ficha" aria-live="polite"><h1 id="nombre"></h1><p id="titulo"></p><p id="bio"></p></section>
+    <section class="mandos" aria-label="Mandos del peleador">
+      <div class="bloque"><h2>Formas</h2><div id="formas" role="group" aria-label="Formas"></div></div>
+      <div class="bloque"><h2>Técnicas</h2><div id="tecnicas"></div></div>
+      <div class="acciones"><button id="fusionar" type="button">Fusionar</button><button id="choque" type="button">Choque de energías</button></div>
+      <label class="rival">Rival <select id="rival"></select></label>
+    </section>
+    <nav class="elenco" id="elenco" aria-label="Elegir peleador"></nav>
+    <div class="cartel" id="cartel" aria-hidden="true"><span></span></div>
+    <div id="golpes" aria-hidden="true"></div>
+  </main>
+  <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog"><h2 id="dlgT">Elige a dos peleadores para fusionar</h2><p class="nota">El primero aporta el cuerpo y el segundo, el peinado y parte de su energía.</p><div class="parejas" id="parejas"></div><div class="pie"><output id="resultado"></output><button type="button" id="dlgNo">Cancelar</button><button type="button" id="dlgSi">Fusionar</button></div></form></dialog>
+  <section id="guia" hidden>
+    <div class="hoja">
+      <h2>Guía de Dragon Ball</h2>
+      <p class="intro">Personajes de todas las series, con su raza, transformaciones y técnicas. Es una referencia de aficionados, sin relación con los dueños de la obra y sin imágenes suyas. Los peleadores de la arena son creaciones originales de Fulgor.</p>
+      <div class="filtros"><input id="busca" type="search" placeholder="Buscar por nombre, raza o técnica" aria-label="Buscar personaje"><div id="series" role="group" aria-label="Filtrar por serie"></div></div>
+      <p id="cuenta" aria-live="polite"></p><div id="lista"></div>
+    </div>
+  </section>
+  <div id="carga"><b>Fulgor</b><span class="tubo"><i></i></span><p>Preparando la arena</p></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

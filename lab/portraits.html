@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { loadClips } from '../src/engine/clips.js'; import { Fighter } from '../src/engine/fighter.js'; import { FIGHTERS } from '../src/data/fighters.js';
+await loadClips('/'); const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(300,360);const s=new THREE.Scene();const d=new THREE.DirectionalLight(0xffffff,2.6);d.position.set(-.55,1.25,.75);s.add(d,new THREE.AmbientLight(0xc8d4ff,1));const c=new THREE.PerspectiveCamera(20,300/360,.1,50);window.OUT={};
+for(const def of FIGHTERS){const f=await Fighter.create(def,'/');f.root.rotation.y=.35;s.add(f.root);f.play('Idle_FoldArms',{fade:.001});f.shadowMat.visible=false;for(let k=0;k<25;k++)f.update(1/30);const h=f.bone('head');c.position.set(h.x+.02,h.y-.02,h.z+2.35);c.lookAt(h.x+.02,h.y-.06,h.z);r.setClearColor(0,0);r.render(s,c);window.OUT[def.id]=r.domElement.toDataURL('image/png');f.dispose();}
+window.READY=true;
+</script>
