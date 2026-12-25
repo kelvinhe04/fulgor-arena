@@ -1,18 +1,26 @@
-# Fulgor
+# Personajes de Dragon Ball y Arena Fulgor
 
-Arena de combate anime en 3D para el navegador, con doce peleadores originales.
+Página de aficionados con los personajes de todas las series de Dragon Ball, más una arena de combate en 3D con peleadores originales.
 
 **Página:** https://kelvinhe04.github.io/fulgor-arena/
+
+## Dragon Ball
+
+- **Vídeos oficiales:** transformaciones, fusiones, combates, tráilers y personajes en 3D de los videojuegos, ordenados por serie. Se reproducen desde YouTube, en los canales de Toei Animation, Crunchyroll y Bandai Namco.
+- **214 personajes:** con buscador y filtro por serie. Cada uno abre su ficha con sus vídeos, transformaciones y técnicas, y 140 enlazan a sus imágenes en el sitio oficial.
+
+Esta página no tiene relación con los dueños de Dragon Ball. El repositorio no contiene imágenes, vídeos ni audio de la serie: solo enlaces, identificadores de vídeo y textos escritos con palabras propias.
+
+## Arena Fulgor
+
+Doce peleadores originales en 3D, con nombres, técnicas y escenario propios.
 
 - **Transformaciones:** cada peleador tiene un estado base y tres formas con aura, pelo, adornos y relámpagos propios.
 - **Fusiones:** cualquier pareja puede fusionarse (132 combinaciones según quién va primero).
 - **Técnicas:** 48 ataques con nombre propio, más un choque de energías entre los dos peleadores.
 - **Combate automático:** los dos peleadores se transforman y atacan solos.
-- **Guía de Dragon Ball:** 214 personajes en texto, con buscador y filtro por serie.
 
-Los peleadores, nombres, técnicas y escenario son creaciones originales. La guía es una referencia de aficionados escrita con palabras propias, sin imágenes, audio ni relación con los dueños de Dragon Ball.
-
-## Controles
+### Controles de la arena
 
 | Acción | Control |
 | --- | --- |
@@ -29,6 +37,8 @@ npm install
 npm run dev
 npm run build
 ```
+
+`node tools/embeds.mjs` avisa si algún vídeo ha dejado de poder verse (antes hay que abrir `node tools/browser.mjs`).
 
 Cada `push` a `main` publica la página con GitHub Actions.
 
