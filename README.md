@@ -13,11 +13,11 @@ Esta página no tiene relación con los dueños de Dragon Ball. El repositorio n
 
 ## Arena Fulgor
 
-Doce peleadores originales en 3D, con nombres, técnicas y escenario propios.
+Trece peleadores originales en 3D, con nombres, técnicas y escenario propios. Tobar, el cantero, es el primero con cuerpo de guerrero: su piel se agrieta y se vuelve basalto al transformarse.
 
 - **Transformaciones:** cada peleador tiene un estado base y tres formas con aura, pelo, adornos y relámpagos propios.
-- **Fusiones:** cualquier pareja puede fusionarse (132 combinaciones según quién va primero).
-- **Técnicas:** 48 ataques con nombre propio, más un choque de energías entre los dos peleadores.
+- **Fusiones:** cualquier pareja puede fusionarse (156 combinaciones según quién va primero).
+- **Técnicas:** 52 ataques con nombre propio, más un choque de energías entre los dos peleadores.
 - **Combate automático:** los dos peleadores se transforman y atacan solos.
 
 ### Controles de la arena
@@ -45,6 +45,7 @@ Cada `push` a `main` publica la página con GitHub Actions.
 ## Créditos
 
 - **Modelos 3D:** muestras de VRoid Studio, de VRoid Project (pixiv), [publicadas en OpenGameArt como CC0](https://opengameart.org/content/vroid-studio-cc0-models). Se combinaron cuerpos y peinados y se repintaron las texturas.
+- **Cuerpo de Tobar:** [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) de Quaternius, CC0. La ropa, la crin, la piedra y los gestos los genera `tools/make-warrior.mjs`.
 - **Animaciones:** [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) y [Universal Animation Library 2](https://quaternius.com/packs/universalanimationlibrary2.html) de Quaternius, CC0.
 - **Motor:** [three.js](https://threejs.org) y [three-vrm](https://github.com/pixiv/three-vrm), licencia MIT.
 - **Tipografías:** Anybody y Barlow Semi Condensed, licencia OFL.

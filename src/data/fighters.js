@@ -3,6 +3,10 @@
 const f = (name, hair, eye, aura, extra = {}) => ({ name, hair, eye, aura, lift: 0, adorn: null, bolts: 0, ...extra });
 const t = (name, type, extra = {}) => ({ name, type, ...extra });
 export const FIGHTERS = [
+  { id: 'tobar', name: 'Tobar', title: 'Cantero de la cordillera', body: 'm4', hair: 'm4', own: 1, rock: 1, element: 'Roca', style: 'pesada', build: 1.06,
+    bio: 'Abrió túneles a puñetazos durante veinte años. Un día la montaña le respondió.',
+    forms: [f('Tobar', '#3b2a2b', '#d08a3a', ['#fff6e2', '#ffb868', '#8a4a2a']), f('Veta abierta', '#a24a24', '#ffb04a', ['#fff2d0', '#ff9a3c', '#8f3216'], { lift: .22, scale: 1.04, reach: .62 }), f('Piel de basalto', '#d9662a', '#ffd9a0', ['#fff4d8', '#ff8a3a', '#3a5a58'], { lift: .36, scale: 1.09, reach: 1.05, stone: .62, adorn: 'lajas', bolts: .2 }), f('Corazón de cordillera', '#bff5e2', '#ffffff', ['#f4fff8', '#6af0c8', '#b5482a'], { lift: .5, scale: 1.16, reach: 1.62, stone: 1.12, adorn: 'lajas', bolts: .6 })],
+    techs: [t('Pico y mazo', 'combo'), t('Dientes de sierra', 'cristales'), t('Filón fundido', 'rayo'), t('Derrumbe', 'derrumbe', { ult: 1 })] },
   { id: 'kael', name: 'Kael', title: 'Forjador de brasas', body: 'm2', hair: 'm2', element: 'Brasa', style: 'llama',
     bio: 'Herrero que aprendió a pelear templando acero con las manos.', cloth: { Tops: ['#5b1a1f', '#c8432f', '#ffb35c'], Bottoms: ['#26202b', '#8c7f8f', '#ffb35c'], Shoes: ['#3a1d1c', '#d8b8a0', '#ff7a3c'] },
     forms: [f('Kael', '#3b2226', '#c9672f', ['#fff1d6', '#ff8a3d', '#d8341c']), f('Rescoldo', '#a8321f', '#ff8a3d', ['#fff1d6', '#ff8a3d', '#d8341c'], { lift: .5 }), f('Fragua viva', '#ff4a1f', '#ffd0a0', ['#fff4e0', '#ff6a2a', '#a8121c'], { lift: .9, adorn: 'cintas', bolts: .3 }), f('Corazón de volcán', '#ff2e2e', '#ffffff', ['#fff', '#ff4a3a', '#5a0a1e'], { lift: 1.3, adorn: 'cuernos', bolts: .7 })],
@@ -59,10 +63,10 @@ const isMale = b => b[0] === 'm';
 export function fuse(a, b) {
   const cut = s => s.replace(/[^\p{L}]/gu, ''), A = cut(a.name), B = cut(b.name), i = Math.ceil(A.length / 2), j = Math.floor(B.length / 2);
   const name = A.slice(0, i) + B.slice(j).toLowerCase();
-  const mk = (k, lift, extra) => { const fa = a.forms[k], fb = b.forms[k]; return f('', mix(fa.hair, fb.hair, .5), fb.eye, ['#ffffff', fa.aura[1], fb.aura[1]], { lift, aura2: fb.aura, ...extra }); };
-  const hairOk = isMale(a.body) === isMale(b.hair) ? b.hair : isMale(a.body) ? 'm1' : b.hair;
+  const mk = (k, lift, extra) => { const fa = a.forms[k], fb = b.forms[k]; return f('', mix(fa.hair, fb.hair, .5), fb.eye, ['#ffffff', fa.aura[1], fb.aura[1]], { lift, aura2: fb.aura, reach: fa.reach, stone: fa.stone, scale: fa.scale, ...extra }); };
+  const hairOk = a.own || b.own ? a.hair : isMale(a.body) === isMale(b.hair) ? b.hair : isMale(a.body) ? 'm1' : b.hair;
   const forms = [mk(1, .8, { adorn: null, bolts: .3 }), mk(2, 1.1, { adorn: a.forms[2].adorn || 'halo', bolts: .6 }), mk(3, 1.5, { adorn: b.forms[3].adorn, bolts: 1.2 })];
   forms[0].name = name; forms[1].name = `${a.element} y ${b.element.toLowerCase()}`; forms[2].name = 'Fulgor doble';
-  return { id: `${a.id}+${b.id}`, fusion: [a.id, b.id], name, title: `Fusión de ${a.name} y ${b.name}`, body: a.body, hair: hairOk, element: `${a.element} y ${b.element.toLowerCase()}`, style: b.style, build: Math.max(a.build || 1, b.build || 1), skin: a.skin, hide: a.hide, hue: a.hue, cloth: a.cloth && Object.fromEntries(Object.entries(a.cloth).map(([k, c]) => [k, [c[0], c[1], b.forms[1].aura[1]]])),
+  return { id: `${a.id}+${b.id}`, fusion: [a.id, b.id], name, title: `Fusión de ${a.name} y ${b.name}`, body: a.body, hair: hairOk, element: `${a.element} y ${b.element.toLowerCase()}`, style: b.style, build: Math.max(a.build || 1, b.build || 1), skin: a.skin, rock: a.rock, hide: a.hide, hue: a.hue, cloth: a.cloth && Object.fromEntries(Object.entries(a.cloth).map(([k, c]) => [k, [c[0], c[1], b.forms[1].aura[1]]])),
     bio: `Une ${a.element.toLowerCase()} y ${b.element.toLowerCase()} en un solo cuerpo.`, forms, techs: [t(b.techs[0].name, 'combo'), { ...a.techs[1] }, { ...b.techs[2] }, { ...a.techs[3] }] };
 }

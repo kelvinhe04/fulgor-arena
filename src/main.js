@@ -4,7 +4,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const lum = h => { const c = new THREE.Color(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; };
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('#lienzo'), antialias: false, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: manual }); } catch { $('#carga p').textContent = 'Tu navegador no tiene WebGL activo. Actívalo o abre la página en otro navegador.'; throw new Error('sin WebGL'); }
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .08, 900), stage = buildStage(scene), fx = new FX(scene, stage, camera), post = buildPost(renderer, scene, camera), clock = new Clock(), cam = new Director(camera); post.calm = cam.calm = calm;
-const game = new Combat({ fx, cam, post, stage, clock }); game.extra = new Map(); let sel = 'kael', foe = 'nerea', busy = false, auto = false, W = 0, H = 0, pr = 1, load = 0;
+const game = new Combat({ fx, cam, post, stage, clock }); game.extra = new Map(); let sel = 'tobar', foe = 'nerea', busy = false, auto = false, W = 0, H = 0, pr = 1, load = 0;
 const progress = n => { load += n; $('#carga').style.setProperty('--p', Math.min(1, load)); };
 function size() { W = innerWidth; H = innerHeight; pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.6 : 1.75) * quality; renderer.setPixelRatio(pr); renderer.setSize(W, H, false); post.size(W, H, pr); }
 let quality = 1; addEventListener('resize', size);

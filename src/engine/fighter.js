@@ -1,5 +1,5 @@
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import { sampleClip, emptyPose, copyPose, mixPose, clipInfo } from './clips.js'; import { getPose } from './poses.js'; import { paintCloth, paintHue, paintGray } from './paint.js';
+import { sampleClip, emptyPose, copyPose, mixPose, clipInfo } from './clips.js'; import { getPose } from './poses.js'; import { paintCloth, paintHue, paintGray } from './paint.js'; import { rockSkin } from './rock.js';
 const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p)); const bytes = {};
 export const prefetch = (base, id) => bytes[id] ??= fetch(`${base}models/${id}.bin`).then(r => { if (!r.ok) throw new Error('No se pudo cargar el modelo ' + id); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).catch(e => { delete bytes[id]; throw e; });
 const parse = async (base, id) => { const g = await loader.parseAsync((await prefetch(base, id)).slice(0), ''); return g.userData.vrm; };
@@ -71,18 +71,21 @@ export class Fighter {
     this.shadowMat = new THREE.ShaderMaterial({ vertexShader: SHADOW_V, fragmentShader: 'uniform float uA;void main(){gl_FragColor=vec4(.05,.03,.16,uA);}', uniforms: { uL: { value: LIGHT }, uA: { value: .42 } }, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2 });
     this.shells = []; const add = (m, mat, order) => { const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.frustumCulled = false; s.renderOrder = order; m.parent.add(s); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); return s; };
     for (const m of [...this.bodyMeshes]) { this.hull.forEach((h, i) => this.shells.push(add(m, h, 6 + i))); add(m, this.shadowMat, 1); }
+    // Piel de piedra: solo para quien la tiene en su ficha
+    if (this.def.rock) { this.rock = rockSkin(LIGHT); this.reach = this.stone = 0; this.rocks = this.bodyMeshes.filter(m => /SKIN/.test(this.matName(m))).map(m => { const s = add(m, this.rock, 2); s.morphTargetInfluences = m.morphTargetInfluences; return s; }); }
   }
   formColors(i) { const f = this.def.forms[i]; return { hair: C(f.hair), eye: C(f.eye), core: C(f.aura[0]), mid: C(f.aura[1]), edge: C(f.aura[2]) }; }
-  setForm(i, instant) { this.form = i; const f = this.def.forms[i]; this.target = this.formColors(i); this.liftTo = f.lift || 0; this.scaleTo = f.scale || 1; this.powerTo = this.def.fusion ? .55 + i * .22 : [0, .45, .75, 1][i]; if (instant) { this.look = this.formColors(i); this.power = this.powerTo; this.lift = this.liftTo; this.scaleN = this.scaleTo; } }
+  setForm(i, instant) { this.form = i; const f = this.def.forms[i]; this.target = this.formColors(i); this.liftTo = f.lift || 0; this.scaleTo = f.scale || 1; this.reachTo = f.reach || 0; this.stoneTo = f.stone || 0; if (instant) { this.reach = this.reachTo; this.stone = this.stoneTo; } this.powerTo = this.def.fusion ? .55 + i * .22 : [0, .45, .75, 1][i]; if (instant) { this.look = this.formColors(i); this.power = this.powerTo; this.lift = this.liftTo; this.scaleN = this.scaleTo; } }
   get aura() { return this.look; }
   applyLook() {
     const L = this.look, p = this.power, hs = C('#ffffff');
     for (const m of this.hairMats) { m.color?.copy(L.hair).multiplyScalar(1.12); if (m.shadeColorFactor) m.shadeColorFactor.copy(L.hair).multiplyScalar(.5).lerp(L.edge, .16); if (m.outlineColorFactor) m.outlineColorFactor.copy(L.hair).multiplyScalar(.22); }
     for (const m of this.eyeMats) { m.color?.copy(L.eye).multiplyScalar(1.6); m.shadeColorFactor?.copy(L.eye).multiplyScalar(1.3); }
-    for (const m of this.allMats) { if (!m.emissive) continue; const hair = this.hairMats.includes(m), eye = this.eyeMats.includes(m); m.emissive.copy(hair ? L.hair : eye ? L.eye : L.mid).multiplyScalar(hair ? p * .2 : eye ? p * .3 : 0).lerp(this.fillC, this.fill); m.emissiveIntensity = 1 + this.fill * 1.6;
+    for (const m of this.allMats) { if (!m.emissive) continue; const hair = this.hairMats.includes(m), eye = this.eyeMats.includes(m); m.emissive.copy(hair ? L.hair : eye ? L.eye : L.mid).multiplyScalar(hair ? p * (this.rock ? .1 : .2) : eye ? p * .3 : 0).lerp(this.fillC, this.fill); m.emissiveIntensity = 1 + this.fill * 1.6;
       if (m.parametricRimColorFactor && !eye) { m.parametricRimColorFactor.copy(L.mid).multiplyScalar(.2 + p * .55); m.parametricRimFresnelPowerFactor = 3.4; m.parametricRimLiftFactor = .02; m.rimLightingMixFactor = .1; } }
-    this.hull.forEach((h, i) => { h.uniforms.uA.value = this.hullBase[i] * (p * .85 + this.fill * .6); h.uniforms.uC.value.copy(i ? L.edge : L.mid).lerp(hs, i ? .1 : .3); });
+    this.hull.forEach((h, i) => { h.uniforms.uA.value = this.hullBase[i] * (p * (this.rock ? .5 : .85) + this.fill * .6); h.uniforms.uC.value.copy(i ? L.edge : L.mid).lerp(hs, i ? .1 : .3); });
     this.shells.forEach(s => { s.visible = p + this.fill > .02; });
+    if (this.rock) { const u = this.rock.uniforms; u.uReach.value = this.reach; u.uStone.value = this.stone; u.uGlow.value = .35 + p * .65; u.uFill.value = this.fill; u.uC.value.copy(L.core); u.uE.value.copy(L.mid); this.rocks.forEach(s => { s.visible = this.reach + this.stone > .02; }); }
   }
   play(clip, { fade = .16, speed = 1, from = 0 } = {}) { copyPose(this.from, this.cur); this.fadeT = 0; this.fadeD = fade; this.clip = clip; this.clipT = from; this.speed = speed; this.overT = 0; if (this.overW > .5) this.overW = 0; this.baseOnly = false; const i = clipInfo(clip); return (i.frames - 1) / 30 / speed; }
   pose(name, k = 14) { if (!name) { this.overT = 0; return; } const p = getPose(name); if (this.overW > .05) { copyPose(this.from, this.cur); this.fadeT = 0; this.fadeD = 1.6 / k; this.overW = 1; } copyPose(this.over, p); this.over.shake = p.shake; this.over.air = p.air; this.over.curl = p.curl; this.overT = 1; this.overK = k; }
@@ -105,7 +108,7 @@ export class Fighter {
     // expresiones y parpadeo
     const em = this.vrm.expressionManager; if (em) { for (const k of ['angry', 'happy', 'surprised', 'sad', 'aa', 'oh', 'relaxed']) { this.expr[k] = damp(this.expr[k] || 0, this.exprTo[k] || 0, 12, dt); em.setValue(k, this.expr[k]); } this.blink -= dt; const b = this.blink < .14 ? 1 - Math.abs(this.blink - .07) / .07 : 0; if (this.blink < 0) this.blink = 1.5 + Math.random() * 4; em.setValue('blink', (this.exprTo.angry || this.exprTo.aa) ? 0 : b); }
     // colores, escala y pelo
-    const k = 1 - Math.exp(-(this.colorK || 5) * dt); for (const c in this.look) this.look[c].lerp(this.target[c], k); this.power = damp(this.power, this.powerTo, 5, dt); this.lift = damp(this.lift, this.liftTo, 4, dt); this.scaleN = damp(this.scaleN, this.scaleTo, 4, dt);
+    const k = 1 - Math.exp(-(this.colorK || 5) * dt); for (const c in this.look) this.look[c].lerp(this.target[c], k); this.power = damp(this.power, this.powerTo, 5, dt); this.lift = damp(this.lift, this.liftTo, 4, dt); this.scaleN = damp(this.scaleN, this.scaleTo, 4, dt); if (this.rock) { this.rock.uniforms.uT.value = this.time; this.reach = damp(this.reach, this.reachTo, 3.2, dt); this.stone = damp(this.stone, this.stoneTo, 2.6, dt); }
     const s = this.scaleN, w = 1 + (this.buildS - 1); this.inner.scale.set(s * w, s * (1 + (w - 1) * .35), s * w); this.applyLook(); this.hull.forEach(h => { h.uniforms.uT.value = this.time; }); this.shadowMat.uniforms.uA.value = .42 * Math.max(0, 1 - Math.max(0, this.root.position.y) * .16) * (this.root.visible ? 1 : 0);
     this.ground(dt); this.hairPhysics(); const step = Math.min(dt, .033); this.vrm.update(step); if (this.donor) { this.donor.humanoid.autoUpdateHumanBones = false; this.springs[1]?.update(step); }
   }
@@ -119,7 +122,7 @@ export class Fighter {
   hairPhysics() {
     const L = this.lift, t = this.time; for (const sm of this.springs) for (const j of sm.joints) { const st = j.settings, o = j.__o ??= { g: st.gravityPower, d: st.gravityDir.clone(), s: st.stiffness, r: st.dragForce, hair: /hair/i.test(j.bone.name) }; if (!o.hair) continue;
       if (L < .02 && this.wind.lengthSq() < .001) { st.gravityPower = o.g; st.gravityDir.copy(o.d); st.stiffness = o.s; continue; }
-      const a = Math.sin(t * 7 + j.bone.id * .7) * .22, b = Math.cos(t * 5.3 + j.bone.id) * .18; st.gravityDir.set(a + this.wind.x, 1, b + this.wind.z).normalize(); st.gravityPower = o.g * (1 - Math.min(1, L)) + L * (.75 + .3 * Math.sin(t * 9 + j.bone.id)); st.stiffness = o.s * (1 - .35 * Math.min(1, L)); st.dragForce = .42; }
+      const a = Math.sin(t * 7 + j.bone.id * .7) * .22, b = Math.cos(t * 5.3 + j.bone.id) * .18; if (this.rock) { const y = this.root.rotation.y; st.gravityDir.set(a - Math.sin(y) * 1.15 + this.wind.x, .5 + this.wind.y, b - Math.cos(y) * 1.15 + this.wind.z).normalize(); } else st.gravityDir.set(a + this.wind.x, 1, b + this.wind.z).normalize(); st.gravityPower = o.g * (1 - Math.min(1, L)) + L * (.75 + .3 * Math.sin(t * 9 + j.bone.id)); st.stiffness = o.s * (1 - .35 * Math.min(1, L)); st.dragForce = .42; }
   }
   // Copia congelada de la silueta para estelas de velocidad
   ghost(color, life = .35) {
